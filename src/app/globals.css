@@ -1,0 +1,23 @@
+@import url("https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --blanc-casse: #fffef0;
+  --rose-corail: #ff8b8b;
+  --vert-palmier: #2d5f3f;
+  --dore: #d4af37;
+  --texte-principal: #333333;
+}
+
+html {
+  background-color: var(--blanc-casse);
+  color: var(--texte-principal);
+}
+
+body {
+  font-family: "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
