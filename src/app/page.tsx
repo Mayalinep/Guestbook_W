@@ -1,93 +1,82 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import FlipBoard from "@/components/FlipBoard";
 
 export default function LandingPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [boardDone, setBoardDone] = useState(false);
 
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.play().catch(() => {
-        // autoplay blocked by browser — fine, poster is shown
-      });
-    }
+    videoRef.current?.play().catch(() => {});
+    // Bouton apparaît après la fin de l'animation du flip board (~3.5s)
+    const t = setTimeout(() => setBoardDone(true), 3500);
+    return () => clearTimeout(t);
   }, []);
 
   return (
-    <main className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-blanc-casse">
-      {/* Video background */}
+    <main className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-[#FFFEF0]">
+      {/* Vidéo background */}
       <div className="absolute inset-0 z-0">
         <video
           ref={videoRef}
-          className="w-full h-full object-cover opacity-20"
+          className="w-full h-full object-cover opacity-40"
           src="/videos/landing.mp4"
-          poster="/videos/landing-poster.jpg"
           muted
           loop
           playsInline
         />
-        <div className="absolute inset-0 bg-blanc-casse/60" />
+        <div className="absolute inset-0 bg-[#FFFEF0]/50" />
       </div>
 
-      {/* Content */}
-      <div className="relative z-10 flex flex-col items-center gap-6 px-6 text-center">
-        {/* Boarding pass header */}
+      {/* Contenu */}
+      <div className="relative z-10 flex flex-col items-center gap-6 px-6 w-full max-w-sm">
+        {/* Vol header */}
         <motion.p
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.5 }}
-          className="font-mono text-xs text-vert-palmier tracking-widest uppercase"
+          className="font-mono text-xs text-[#2D5F3F] tracking-widest uppercase"
         >
           ✈ VOL SE-15052026 · EMBARQUEMENT
         </motion.p>
 
-        {/* Couple names */}
-        <motion.h1
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.6 }}
-          className="font-script text-5xl text-texte-principal leading-tight"
+        {/* Flip board */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.97 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.5, duration: 0.4 }}
+          className="w-full"
         >
-          Salomé & Edouard
-        </motion.h1>
+          <FlipBoard />
+        </motion.div>
 
-        {/* Date */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.7, duration: 0.5 }}
-          className="font-mono text-sm text-texte-secondaire tracking-wide"
-        >
-          15 MAI 2026
-        </motion.p>
-
-        {/* Divider */}
+        {/* Ligne décorative */}
         <motion.div
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
-          transition={{ delay: 0.9, duration: 0.5 }}
-          className="w-24 h-px bg-dore"
+          transition={{ delay: 0.8, duration: 0.5 }}
+          className="w-16 h-px bg-[#D4AF37]"
         />
 
-        {/* CTA */}
+        {/* Bouton — apparaît après le flip board */}
         <motion.button
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.1, duration: 0.5 }}
+          initial={{ opacity: 0, y: 10 }}
+          animate={boardDone ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.5 }}
           whileTap={{ scale: 0.97 }}
           onClick={() => navigator.vibrate?.(50)}
-          className="mt-2 px-10 py-4 bg-rose-corail text-white font-semibold text-base rounded-2xl shadow-corail active:scale-95 transition-transform"
+          className="px-10 py-4 bg-[#FF8B8B] text-white font-semibold text-base rounded-2xl shadow-[0_4px_12px_rgba(255,139,139,0.35)] active:scale-95 transition-transform"
         >
-          Embarquer
+          Embarquer ✈
         </motion.button>
 
-        {/* Tagline */}
         <motion.p
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.4, duration: 0.5 }}
-          className="text-xs text-texte-tertiaire"
+          animate={boardDone ? { opacity: 1 } : {}}
+          transition={{ delay: 0.3, duration: 0.5 }}
+          className="text-xs text-[#999]"
         >
           Partagez un moment de ce vol mémorable
         </motion.p>
