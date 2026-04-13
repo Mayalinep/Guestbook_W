@@ -2,7 +2,14 @@
 
 import { useEffect, useState } from "react";
 
-const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&.:/ ";
+const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789É&.:/ ";
+
+const ROWS = [
+  { text: "DESTINATION :", header: true },
+  { text: "\u2708  MARIAGE", header: false },
+  { text: "   SALOMÉ & EDOUARD", header: false },
+  { text: "   15 MAI 2026", header: false },
+];
 
 interface FlipCharProps {
   target: string;
@@ -60,36 +67,25 @@ function FlipRow({ text, rowDelay }: FlipRowProps) {
   return (
     <div className="flex items-center gap-0">
       {text.split("").map((char, i) => (
-        <FlipChar
-          key={i}
-          target={char}
-          delay={rowDelay + i * 40}
-        />
+        <FlipChar key={i} target={char} delay={rowDelay + i * 40} />
       ))}
     </div>
   );
 }
 
-const ROWS = [
-  { text: "DESTINATION :", indent: false },
-  { text: "\u2708  MARIAGE", indent: false },
-  { text: "   SALOME & EDOUARD", indent: false },
-  { text: "   15 MAI 2026", indent: false },
-];
-
 export default function FlipBoard() {
   return (
-    <div className="bg-[#1a1a1a] rounded-xl px-6 py-5 shadow-2xl border border-[#333]">
+    <div className="bg-board-bg rounded-xl px-6 py-5 shadow-2xl border border-board-border">
       {ROWS.map((row, i) => (
         <div
           key={i}
           className={`font-mono text-white ${
-            i === 0
-              ? "text-xs text-[#aaa] mb-3 tracking-widest"
+            row.header
+              ? "text-xs text-board-dim mb-3 tracking-widest"
               : "text-lg tracking-wider leading-8"
           }`}
         >
-          <FlipRow text={row.text} rowDelay={i === 0 ? 300 : 800 + i * 500} />
+          <FlipRow text={row.text} rowDelay={row.header ? 300 : 800 + i * 500} />
         </div>
       ))}
     </div>

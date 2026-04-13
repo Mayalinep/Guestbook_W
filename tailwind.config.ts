@@ -15,6 +15,10 @@ const config: Config = {
         "texte-tertiaire": "#999999",
         "border-light": "#E5E5DC",
         "border-medium": "#D4D4CC",
+        // Flip board
+        "board-bg": "#1a1a1a",
+        "board-border": "#333333",
+        "board-dim": "#aaaaaa",
       },
       fontFamily: {
         sans: ["Inter", "SF Pro", "system-ui", "sans-serif"],

@@ -4,19 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import FlipBoard from "@/components/FlipBoard";
 
+const FLIP_BOARD_DURATION_MS = 3500;
+
 export default function LandingPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [boardDone, setBoardDone] = useState(false);
 
   useEffect(() => {
     videoRef.current?.play().catch(() => {});
-    // Bouton apparaît après la fin de l'animation du flip board (~3.5s)
-    const t = setTimeout(() => setBoardDone(true), 3500);
+    const t = setTimeout(() => setBoardDone(true), FLIP_BOARD_DURATION_MS);
     return () => clearTimeout(t);
   }, []);
 
   return (
-    <main className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-[#FFFEF0]">
+    <main className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-blanc-casse">
       {/* Vidéo background */}
       <div className="absolute inset-0 z-0">
         <video
@@ -27,7 +28,7 @@ export default function LandingPage() {
           loop
           playsInline
         />
-        <div className="absolute inset-0 bg-[#FFFEF0]/50" />
+        <div className="absolute inset-0 bg-blanc-casse/50" />
       </div>
 
       {/* Contenu */}
@@ -37,7 +38,7 @@ export default function LandingPage() {
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.5 }}
-          className="font-mono text-xs text-[#2D5F3F] tracking-widest uppercase"
+          className="font-mono text-xs text-vert-palmier tracking-widest uppercase"
         >
           ✈ VOL SE-15052026 · EMBARQUEMENT
         </motion.p>
@@ -57,7 +58,7 @@ export default function LandingPage() {
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
           transition={{ delay: 0.8, duration: 0.5 }}
-          className="w-16 h-px bg-[#D4AF37]"
+          className="w-16 h-px bg-dore"
         />
 
         {/* Bouton — apparaît après le flip board */}
@@ -67,7 +68,7 @@ export default function LandingPage() {
           transition={{ duration: 0.5 }}
           whileTap={{ scale: 0.97 }}
           onClick={() => navigator.vibrate?.(50)}
-          className="px-10 py-4 bg-[#FF8B8B] text-white font-semibold text-base rounded-2xl shadow-[0_4px_12px_rgba(255,139,139,0.35)] active:scale-95 transition-transform"
+          className="px-10 py-4 bg-rose-corail text-white font-semibold text-base rounded-2xl shadow-corail active:scale-95 transition-transform"
         >
           Embarquer ✈
         </motion.button>
@@ -76,7 +77,7 @@ export default function LandingPage() {
           initial={{ opacity: 0 }}
           animate={boardDone ? { opacity: 1 } : {}}
           transition={{ delay: 0.3, duration: 0.5 }}
-          className="text-xs text-[#999]"
+          className="text-xs text-texte-tertiaire"
         >
           Partagez un moment de ce vol mémorable
         </motion.p>
