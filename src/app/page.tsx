@@ -1,20 +1,43 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { useRouter } from "next/navigation";
 import FlipBoard from "@/components/FlipBoard";
+import SignatureModal from "@/components/SignatureModal";
+import { getUser } from "@/lib/user";
+import type { UserProfile } from "@/types";
 
 const FLIP_BOARD_DURATION_MS = 3500;
 
 export default function LandingPage() {
+  const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [boardDone, setBoardDone] = useState(false);
+  const [showSignature, setShowSignature] = useState(false);
 
   useEffect(() => {
     videoRef.current?.play().catch(() => {});
     const t = setTimeout(() => setBoardDone(true), FLIP_BOARD_DURATION_MS);
     return () => clearTimeout(t);
   }, []);
+
+  function handleEmbarquer() {
+    navigator.vibrate?.(50);
+    const user = getUser();
+    if (user) {
+      router.push("/feed");
+    } else {
+      setShowSignature(true);
+    }
+  }
+
+  function handleSigned(user: UserProfile) {
+    setShowSignature(false);
+    router.push("/feed");
+    // user is stored in localStorage by saveUser(), no need to use it here
+    void user;
+  }
 
   return (
     <main className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-blanc-casse">
@@ -33,7 +56,6 @@ export default function LandingPage() {
 
       {/* Contenu */}
       <div className="relative z-10 flex flex-col items-center gap-6 px-6 w-full max-w-sm">
-        {/* Vol header */}
         <motion.p
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -43,7 +65,6 @@ export default function LandingPage() {
           ✈ VOL SE-15052026 · EMBARQUEMENT
         </motion.p>
 
-        {/* Flip board */}
         <motion.div
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -53,7 +74,6 @@ export default function LandingPage() {
           <FlipBoard />
         </motion.div>
 
-        {/* Ligne décorative */}
         <motion.div
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
@@ -61,13 +81,12 @@ export default function LandingPage() {
           className="w-16 h-px bg-dore"
         />
 
-        {/* Bouton — apparaît après le flip board */}
         <motion.button
           initial={{ opacity: 0, y: 10 }}
           animate={boardDone ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.5 }}
           whileTap={{ scale: 0.97 }}
-          onClick={() => navigator.vibrate?.(50)}
+          onClick={handleEmbarquer}
           className="px-10 py-4 bg-rose-corail text-white font-semibold text-base rounded-2xl shadow-corail active:scale-95 transition-transform"
         >
           Embarquer ✈
@@ -82,6 +101,11 @@ export default function LandingPage() {
           Partagez un moment de ce vol mémorable
         </motion.p>
       </div>
+
+      {/* Signature modal */}
+      <AnimatePresence>
+        {showSignature && <SignatureModal onSigned={handleSigned} />}
+      </AnimatePresence>
     </main>
   );
 }
