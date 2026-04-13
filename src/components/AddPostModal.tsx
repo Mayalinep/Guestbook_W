@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { createPost, uploadMedia } from "@/lib/supabase";
-import { formatUserName } from "@/lib/user";
 import VideoTrimmer from "@/components/VideoTrimmer";
 import type { Post, PostType, UserProfile } from "@/types";
 
@@ -66,7 +65,7 @@ export default function AddPostModal({ user, onClose, onAdded }: AddPostModalPro
 
       const post = await createPost({
         user_id: user.id,
-        user_name: formatUserName(user),
+        user_name: user.name,
         type,
         content: type === "text" ? text.trim() : null,
         media_url: mediaUrl,

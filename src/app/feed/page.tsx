@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { getUser } from "@/lib/user";
-import { getPostsByUser, getValidatedPostsByType } from "@/lib/supabase";
+import { getPostsByUser, getValidatedPostsByType, deletePost } from "@/lib/supabase";
 import PostCard from "@/components/PostCard";
 import PhotoCarousel from "@/components/PhotoCarousel";
 import AddPostModal from "@/components/AddPostModal";
@@ -40,6 +40,15 @@ export default function FeedPage() {
       setSharedPhotos(photos);
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleDelete(id: string) {
+    try {
+      await deletePost(id);
+      setMyPosts((prev) => prev.filter((p) => p.id !== id));
+    } catch {
+      // silently fail — post stays in list
     }
   }
 
@@ -88,7 +97,7 @@ export default function FeedPage() {
         ) : activeTab === "shared" ? (
           <SharedView texts={sharedTexts} photos={sharedPhotos} />
         ) : (
-          <MyView posts={myPosts} />
+          <MyView posts={myPosts} onDelete={handleDelete} />
         )}
       </div>
 
@@ -149,7 +158,7 @@ function SharedView({ texts, photos }: { texts: Post[]; photos: Post[] }) {
   );
 }
 
-function MyView({ posts }: { posts: Post[] }) {
+function MyView({ posts, onDelete }: { posts: Post[]; onDelete: (id: string) => void }) {
   if (posts.length === 0) {
     return (
       <EmptyState
@@ -167,7 +176,7 @@ function MyView({ posts }: { posts: Post[] }) {
       className="flex flex-col gap-3"
     >
       {posts.map((post) => (
-        <PostCard key={post.id} post={post} />
+        <PostCard key={post.id} post={post} onDelete={onDelete} />
       ))}
     </motion.div>
   );

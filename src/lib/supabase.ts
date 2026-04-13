@@ -2,9 +2,9 @@ import { createClient } from "@supabase/supabase-js";
 import type { Post } from "@/types";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = createClient(supabaseUrl, supabaseKey);
 
 export async function getPostsByUser(userId: string): Promise<Post[]> {
   const { data, error } = await supabase
@@ -40,6 +40,11 @@ export async function createPost(
 
   if (error) throw error;
   return data;
+}
+
+export async function deletePost(id: string): Promise<void> {
+  const { error } = await supabase.from("posts").delete().eq("id", id);
+  if (error) throw error;
 }
 
 export async function uploadMedia(file: File, userId: string): Promise<string> {
