@@ -6,7 +6,19 @@ import { getPendingPosts, updatePostStatus, deletePost } from "@/lib/supabase";
 import PostCard from "@/components/PostCard";
 import type { Post } from "@/types";
 
-const SESSION_KEY = "air_doudou_admin";
+const ADMIN_KEY = "air_doudou_admin_exp";
+const EXPIRY_MS = 24 * 60 * 60 * 1000; // 24h
+
+function isAdminUnlocked(): boolean {
+  if (typeof window === "undefined") return false;
+  const exp = localStorage.getItem(ADMIN_KEY);
+  if (!exp) return false;
+  return Date.now() < Number(exp);
+}
+
+function setAdminUnlocked() {
+  localStorage.setItem(ADMIN_KEY, String(Date.now() + EXPIRY_MS));
+}
 
 export default function AdminPage() {
   const [unlocked, setUnlocked] = useState(false);
@@ -16,9 +28,7 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (sessionStorage.getItem(SESSION_KEY) === "1") {
-      setUnlocked(true);
-    }
+    if (isAdminUnlocked()) setUnlocked(true);
   }, []);
 
   useEffect(() => {
@@ -34,7 +44,7 @@ export default function AdminPage() {
       body: JSON.stringify({ code }),
     });
     if (res.ok) {
-      sessionStorage.setItem(SESSION_KEY, "1");
+      setAdminUnlocked();
       setUnlocked(true);
     } else {
       setError("Code incorrect.");
