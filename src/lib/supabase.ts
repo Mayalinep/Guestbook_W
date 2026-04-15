@@ -42,6 +42,29 @@ export async function createPost(
   return data;
 }
 
+export async function getPendingPosts(): Promise<Post[]> {
+  const { data, error } = await supabase
+    .from("posts")
+    .select("*")
+    .eq("status", "pending")
+    .order("created_at", { ascending: true });
+
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function updatePostStatus(
+  id: string,
+  status: "validated" | "rejected"
+): Promise<void> {
+  const { error } = await supabase
+    .from("posts")
+    .update({ status })
+    .eq("id", id);
+
+  if (error) throw error;
+}
+
 export async function deletePost(id: string): Promise<void> {
   const { error } = await supabase.from("posts").delete().eq("id", id);
   if (error) throw error;
