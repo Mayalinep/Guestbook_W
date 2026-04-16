@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { downloadMediaUrl, defaultDownloadBaseName } from "@/lib/downloadMedia";
 import type { Post } from "@/types";
 
 interface PhotoCarouselProps {
@@ -11,6 +12,7 @@ interface PhotoCarouselProps {
 export default function PhotoCarousel({ photos }: PhotoCarouselProps) {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(0);
+  const [downloading, setDownloading] = useState(false);
 
   if (photos.length === 0) return null;
 
@@ -20,6 +22,17 @@ export default function PhotoCarousel({ photos }: PhotoCarouselProps) {
   }
 
   const current = photos[index];
+
+  async function handleDownloadPhoto() {
+    if (!current.media_url) return;
+    setDownloading(true);
+    try {
+      const base = defaultDownloadBaseName("photo", current.created_at, current.id);
+      await downloadMediaUrl(current.media_url, base);
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   return (
     <div className="flex flex-col gap-2">
@@ -45,11 +58,21 @@ export default function PhotoCarousel({ photos }: PhotoCarouselProps) {
               className="w-full h-full object-cover"
             />
             {/* Légende */}
-            <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/50 to-transparent px-4 py-3">
-              <p className="text-white text-sm font-medium">{current.user_name}</p>
-              <p className="font-mono text-white/70 text-xs">
-                {new Date(current.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
-              </p>
+            <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/50 to-transparent px-4 py-3 flex items-end justify-between gap-2">
+              <div>
+                <p className="text-white text-sm font-medium">{current.user_name}</p>
+                <p className="font-mono text-white/70 text-xs">
+                  {new Date(current.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleDownloadPhoto}
+                disabled={downloading}
+                className="shrink-0 text-xs font-medium px-3 py-1.5 rounded-full bg-white/90 text-texte-principal active:scale-95 transition-transform"
+              >
+                {downloading ? "..." : "Télécharger"}
+              </button>
             </div>
           </motion.div>
         </AnimatePresence>

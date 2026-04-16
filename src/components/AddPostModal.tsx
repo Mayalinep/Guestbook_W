@@ -31,6 +31,10 @@ export default function AddPostModal({ user, onClose, onAdded }: AddPostModalPro
   async function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 20 * 1024 * 1024) {
+      setError("Photo trop lourde (max 20 Mo). Essaie de la compresser.");
+      return;
+    }
     setStep("uploading");
     await submit("photo", file, null, null, null);
   }
@@ -38,6 +42,10 @@ export default function AddPostModal({ user, onClose, onAdded }: AddPostModalPro
   async function handleVideoChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 100 * 1024 * 1024) {
+      setError("Vidéo trop lourde (max 100 Mo). Essaie une vidéo plus courte.");
+      return;
+    }
     setVideoFile(file);
     setStep("video-trim");
   }

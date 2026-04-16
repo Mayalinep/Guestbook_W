@@ -6,22 +6,34 @@ const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 
 export const supabase = createClient(supabaseUrl, supabaseKey);
 
-export async function getPostsByUser(userId: string): Promise<Post[]> {
+export async function getPostsByUser(userId: string, userName?: string): Promise<Post[]> {
   const { data, error } = await supabase
     .from("posts")
     .select("*")
-    .eq("user_id", userId)
+    .or(userName ? `user_id.eq.${userId},user_name.eq.${userName}` : `user_id.eq.${userId}`)
+    .neq("status", "archived")
     .order("created_at", { ascending: false });
 
   if (error) throw error;
   return data ?? [];
 }
 
-export async function getValidatedPostsByType(type: "text" | "photo"): Promise<Post[]> {
+export async function getValidatedPostsByType(type: "text" | "photo" | "video"): Promise<Post[]> {
   const { data, error } = await supabase
     .from("posts")
     .select("*")
     .eq("type", type)
+    .eq("status", "validated")
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function getValidatedPosts(): Promise<Post[]> {
+  const { data, error } = await supabase
+    .from("posts")
+    .select("*")
     .eq("status", "validated")
     .order("created_at", { ascending: false });
 
@@ -66,8 +78,25 @@ export async function updatePostStatus(
 }
 
 export async function deletePost(id: string): Promise<void> {
+  // Récupérer le media_url avant suppression
+  const { data: post } = await supabase
+    .from("posts")
+    .select("media_url")
+    .eq("id", id)
+    .single();
+
   const { error } = await supabase.from("posts").delete().eq("id", id);
   if (error) throw error;
+
+  // Supprimer le fichier dans Storage si présent
+  if (post?.media_url) {
+    const url = new URL(post.media_url);
+    // Le path dans le bucket est après "/object/public/media/"
+    const pathMatch = url.pathname.match(/\/object\/public\/media\/(.+)/);
+    if (pathMatch) {
+      await supabase.storage.from("media").remove([pathMatch[1]]);
+    }
+  }
 }
 
 export async function uploadMedia(file: File, userId: string): Promise<string> {
@@ -76,7 +105,7 @@ export async function uploadMedia(file: File, userId: string): Promise<string> {
 
   const { error } = await supabase.storage
     .from("media")
-    .upload(path, file, { upsert: false });
+    .upload(path, file, { upsert: false, contentType: file.type });
 
   if (error) throw error;
 

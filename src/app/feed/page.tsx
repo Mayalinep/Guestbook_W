@@ -16,6 +16,7 @@ export default function FeedPage() {
   const [myPosts, setMyPosts] = useState<Post[]>([]);
   const [sharedTexts, setSharedTexts] = useState<Post[]>([]);
   const [sharedPhotos, setSharedPhotos] = useState<Post[]>([]);
+  const [sharedVideos, setSharedVideos] = useState<Post[]>([]);
   const [showAddModal, setShowAddModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"shared" | "mine">("shared");
@@ -30,14 +31,17 @@ export default function FeedPage() {
   async function loadAll(userId: string) {
     setLoading(true);
     try {
-      const [mine, texts, photos] = await Promise.all([
-        getPostsByUser(userId),
+      const u = getUser();
+      const [mine, texts, photos, videos] = await Promise.all([
+        getPostsByUser(userId, u?.name),
         getValidatedPostsByType("text"),
         getValidatedPostsByType("photo"),
+        getValidatedPostsByType("video"),
       ]);
       setMyPosts(mine);
       setSharedTexts(texts);
       setSharedPhotos(photos);
+      setSharedVideos(videos);
     } finally {
       setLoading(false);
     }
@@ -95,7 +99,7 @@ export default function FeedPage() {
             <div className="w-8 h-8 rounded-full border-2 border-rose-corail border-t-transparent animate-spin" />
           </div>
         ) : activeTab === "shared" ? (
-          <SharedView texts={sharedTexts} photos={sharedPhotos} />
+          <SharedView texts={sharedTexts} photos={sharedPhotos} videos={sharedVideos} />
         ) : (
           <MyView posts={myPosts} onDelete={handleDelete} />
         )}
@@ -130,8 +134,8 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
   );
 }
 
-function SharedView({ texts, photos }: { texts: Post[]; photos: Post[] }) {
-  if (texts.length === 0 && photos.length === 0) {
+function SharedView({ texts, photos, videos }: { texts: Post[]; photos: Post[]; videos: Post[] }) {
+  if (texts.length === 0 && photos.length === 0 && videos.length === 0) {
     return (
       <EmptyState
         emoji="✈️"
@@ -144,6 +148,16 @@ function SharedView({ texts, photos }: { texts: Post[]; photos: Post[] }) {
   return (
     <div className="flex flex-col gap-6">
       {photos.length > 0 && <PhotoCarousel photos={photos} />}
+      {videos.length > 0 && (
+        <div className="flex flex-col gap-3">
+          <p className="font-mono text-xs text-vert-palmier tracking-widest uppercase">
+            🎬 VIDÉOS DU VOL
+          </p>
+          {videos.map((post) => (
+            <PostCard key={post.id} post={post} />
+          ))}
+        </div>
+      )}
       {texts.length > 0 && (
         <div className="flex flex-col gap-3">
           <p className="font-mono text-xs text-vert-palmier tracking-widest uppercase">

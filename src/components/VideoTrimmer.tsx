@@ -14,11 +14,12 @@ export default function VideoTrimmer({ file, onConfirm, onCancel }: VideoTrimmer
   const videoRef = useRef<HTMLVideoElement>(null);
   const [totalDuration, setTotalDuration] = useState(0);
   const [start, setStart] = useState(0);
-  const objectUrl = useRef<string>("");
+  const [objectUrl, setObjectUrl] = useState("");
 
   useEffect(() => {
-    objectUrl.current = URL.createObjectURL(file);
-    return () => URL.revokeObjectURL(objectUrl.current);
+    const url = URL.createObjectURL(file);
+    setObjectUrl(url);
+    return () => URL.revokeObjectURL(url);
   }, [file]);
 
   function handleLoaded() {
@@ -50,10 +51,12 @@ export default function VideoTrimmer({ file, onConfirm, onCancel }: VideoTrimmer
       {/* Preview */}
       <video
         ref={videoRef}
-        src={objectUrl.current}
+        src={objectUrl}
         className="w-full rounded-xl object-cover max-h-56"
         playsInline
         controls
+        preload="metadata"
+        muted
         onLoadedMetadata={handleLoaded}
       />
 

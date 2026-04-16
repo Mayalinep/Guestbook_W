@@ -17,9 +17,27 @@ export default function LandingPage() {
   const [showSignature, setShowSignature] = useState(false);
 
   useEffect(() => {
-    videoRef.current?.play().catch(() => {});
     const t = setTimeout(() => setBoardDone(true), FLIP_BOARD_DURATION_MS);
-    return () => clearTimeout(t);
+    const video = videoRef.current;
+    let onVisibilityChange: (() => void) | null = null;
+
+    if (video) {
+      const playVideo = () => {
+        video.play().catch(() => {});
+      };
+
+      playVideo();
+      onVisibilityChange = () => {
+        if (!document.hidden) playVideo();
+      };
+      document.addEventListener("visibilitychange", onVisibilityChange);
+    }
+    return () => {
+      if (onVisibilityChange) {
+        document.removeEventListener("visibilitychange", onVisibilityChange);
+      }
+      clearTimeout(t);
+    };
   }, []);
 
   function handleEmbarquer() {
@@ -35,7 +53,7 @@ export default function LandingPage() {
   function handleSigned(user: UserProfile) {
     setShowSignature(false);
     router.push("/feed");
-    // user is stored in localStorage by saveUser(), no need to use it here
+    // user session is stored in localStorage by the signature flow.
     void user;
   }
 
@@ -47,9 +65,11 @@ export default function LandingPage() {
           ref={videoRef}
           className="w-full h-full object-cover opacity-40"
           src="/videos/landing.mp4"
+          autoPlay
           muted
           loop
           playsInline
+          preload="auto"
         />
         <div className="absolute inset-0 bg-blanc-casse/50" />
       </div>

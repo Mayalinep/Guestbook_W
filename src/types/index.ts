@@ -1,5 +1,5 @@
 export type PostType = "text" | "photo" | "video";
-export type PostStatus = "pending" | "validated" | "rejected";
+export type PostStatus = "pending" | "validated" | "rejected" | "archived";
 
 export interface Post {
   id: string;
@@ -12,6 +12,8 @@ export interface Post {
   video_start: number | null;
   video_duration: number | null;
   status: PostStatus;
+  deleted_at?: string | null;
+  deleted_by_admin?: boolean;
 }
 
 export interface UserProfile {
