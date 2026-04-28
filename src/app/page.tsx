@@ -75,7 +75,7 @@ export default function LandingPage() {
       </div>
 
       {/* Contenu */}
-      <div className="relative z-10 flex flex-col items-center gap-6 px-6 w-full max-w-sm">
+      <div className="relative z-10 flex flex-col items-center gap-6 px-6 w-full max-w-md">
         <motion.p
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}

@@ -71,7 +71,10 @@ export default function FeedPage() {
         <div className="flex items-center justify-between">
           <div>
             <p className="font-mono text-xs text-vert-palmier tracking-widest">✈ VOL SE-15052026</p>
-            <p className="font-script text-xl text-texte-principal leading-tight">Salomé & Edouard</p>
+            <p className="font-script text-lg text-texte-principal leading-tight sm:text-xl">
+              <span className="block">Salomé-Arletty</span>
+              <span className="block">& Edouard</span>
+            </p>
           </div>
           <button
             onClick={() => setShowAddModal(true)}

@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 
-const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789É&.:/ ";
+const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789É&-.:/ ";
 
 const ROWS = [
   { text: "DESTINATION :", header: true },
   { text: "\u2708  MARIAGE", header: false },
-  { text: "   SALOMÉ & EDOUARD", header: false },
+  { text: "   SALOMÉ-ARLETTY & EDOUARD", header: false },
   { text: "   15 MAI 2026", header: false },
 ];
 
@@ -82,7 +82,7 @@ export default function FlipBoard() {
           className={`font-mono text-white ${
             row.header
               ? "text-xs text-board-dim mb-3 tracking-widest"
-              : "text-lg tracking-wider leading-8"
+              : "text-base tracking-wide leading-8 sm:text-lg"
           }`}
         >
           <FlipRow text={row.text} rowDelay={row.header ? 300 : 800 + i * 500} />

@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Air Doudou — Vol SE-15052026",
-  description: "Livre d'or de Salomé & Edouard",
+  description: "Livre d'or de Salomé-Arletty & Edouard",
   manifest: "/manifest.json",
 };
 
